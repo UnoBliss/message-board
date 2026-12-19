@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101820">
+  <meta name="description" content="A simple, offline-ready large text display.">
+  <title>Plain Display</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.png" type="image/png">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101820;
+      --panel: #1b2935;
+      --panel-2: #223342;
+      --text: #f4f7fa;
+      --muted: #aab7c4;
+      --border: #354655;
+      --accent: #f4c542;
+      --button: #2b3d4c;
+      --button-hover: #3a5062;
+      --display-size: 48px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, textarea { font: inherit; }
+    .app {
+      min-height: 100vh;
+      min-height: 100dvh;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+               max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    h1 { font-size: 1.05rem; margin: 0; font-weight: 650; letter-spacing: .02em; }
+    .status { color: var(--muted); font-size: .78rem; }
+    .editor {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .editor-label {
+      display: block;
+      margin: 0 0 8px 2px;
+      color: var(--muted);
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+    }
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 92px;
+      max-height: 32vh;
+      resize: vertical;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+    textarea::placeholder { color: #8493a0; }
+    .display {
+      flex: 1;
+      min-height: 230px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(18px, 4vw, 42px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #0c1319;
+      overflow: auto;
+    }
+    #displayText {
+      width: 100%;
+      margin: 0;
+      color: var(--text);
+      font-size: var(--display-size);
+      line-height: 1.3;
+      font-weight: 650;
+      text-align: center;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: normal;
+    }
+    #displayText.empty { color: #71808d; font-weight: 450; }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+    button {
+      min-width: 44px;
+      min-height: 42px;
+      padding: 8px 13px;
+      color: var(--text);
+      background: var(--button);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    button:hover { background: var(--button-hover); }
+    button:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .font-label { color: var(--muted); font-size: .82rem; min-width: 84px; text-align: center; }
+    .primary { color: #17202a; background: var(--accent); border-color: var(--accent); font-weight: 700; }
+    .primary:hover { background: #ffda65; }
+    .hint { color: var(--muted); text-align: center; font-size: .75rem; }
+    .presentation .editor, .presentation header, .presentation .toolbar, .presentation .hint { display: none; }
+    .presentation .app { max-width: none; padding: 0; }
+    .presentation .display { border: 0; border-radius: 0; min-height: 100vh; min-height: 100dvh; }
+    @media (max-width: 520px) {
+      .app { gap: 10px; padding: 12px; }
+      .display { min-height: 42vh; }
+      textarea { min-height: 76px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>Plain Display</h1>
+      <span class="status" id="saveStatus" aria-live="polite">Saved on this device</span>
+    </header>
+
+    <section class="editor" aria-label="Text input">
+      <label class="editor-label" for="textInput">TYPE YOUR TEXT</label>
+      <textarea id="textInput" placeholder="Start typing…" spellcheck="false" autofocus></textarea>
+    </section>
+
+    <section class="display" aria-label="Large text display">
+      <p id="displayText" class="empty">Your text will appear here</p>
+    </section>
+
+    <nav class="toolbar" aria-label="Display controls">
+      <button id="smallerBtn" type="button" aria-label="Decrease font size">A−</button>
+      <span class="font-label" id="fontLabel">48 px</span>
+      <button id="largerBtn" type="button" aria-label="Increase font size">A+</button>
+      <button id="clearBtn" type="button">Clear</button>
+      <button id="presentBtn" class="primary" type="button">Presentation mode</button>
+    </nav>
+    <p class="hint">Your text is saved automatically on this device. No account or internet connection required after installation.</p>
+  </main>
+
+  <script>
+    (() => {
+      const STORAGE_TEXT = "plain-display-text-v1";
+      const STORAGE_SIZE = "plain-display-font-size-v1";
+      const input = document.getElementById("textInput");
+      const display = document.getElementById("displayText");
+      const fontLabel = document.getElementById("fontLabel");
+      const saveStatus = document.getElementById("saveStatus");
+      const minSize = 20;
+      const maxSize = 120;
+      let fontSize = 48;
+
+      function render() {
+        const value = input.value;
+        display.textContent = value || "Your text will appear here";
+        display.classList.toggle("empty", !value);
+        document.documentElement.style.setProperty("--display-size", fontSize + "px");
+        fontLabel.textContent = fontSize + " px";
+      }
+
+      function save() {
+        try {
+          localStorage.setItem(STORAGE_TEXT, input.value);
+          localStorage.setItem(STORAGE_SIZE, String(fontSize));
+          saveStatus.textContent = "Saved on this device";
+        } catch (_) {
+          saveStatus.textContent = "Unable to save on this device";
+        }
+      }
+
+      try {
+        input.value = localStorage.getItem(STORAGE_TEXT) || "";
+        const storedSize = Number(localStorage.getItem(STORAGE_SIZE));
+        if (Number.isFinite(storedSize) && storedSize >= minSize && storedSize <= maxSize) {
+          fontSize = storedSize;
+        }
+      } catch (_) {
+        saveStatus.textContent = "Local saving unavailable";
+      }
+
+      input.addEventListener("input", () => {
+        render();
+        save();
+      });
+
+      document.getElementById("smallerBtn").addEventListener("click", () => {
+        fontSize = Math.max(minSize, fontSize - 4);
+        render(); save();
+      });
+      document.getElementById("largerBtn").addEventListener("click", () => {
+        fontSize = Math.min(maxSize, fontSize + 4);
+        render(); save();
+      });
+      document.getElementById("clearBtn").addEventListener("click", () => {
+        input.value = "";
+        render(); save();
+        input.focus();
+      });
+
+      const presentBtn = document.getElementById("presentBtn");
+      function setPresentation(active) {
+        document.body.classList.toggle("presentation", active);
+        presentBtn.textContent = active ? "Exit presentation" : "Presentation mode";
+        if (active && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else if (!active && document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+      presentBtn.addEventListener("click", () => {
+        setPresentation(!document.body.classList.contains("presentation"));
+      });
+      document.addEventListener("fullscreenchange", () => {
+        if (!document.fullscreenElement && document.body.classList.contains("presentation")) {
+          setPresentation(false);
+        }
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && document.body.classList.contains("presentation")) {
+          setPresentation(false);
+        }
+      });
+
+      render();
+
+      if ("serviceWorker" in navigator && location.protocol === "https:") {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
