@@ -11,7 +11,7 @@
 
 <style>
 :root {
-  color-scheme: dark;
+  color-scheme:dark;
   --bg:#101820;
   --panel:#1b2935;
   --text:#f4f7fa;
@@ -44,16 +44,14 @@ textarea:focus-visible {
   outline-offset:2px;
 }
 .app {
-  height:100dvh;
+  height:100vh;height:100dvh;
   display:flex;flex-direction:column;
-  padding:8px;
-  gap:8px;
+  padding:8px;gap:8px;
 }
 .toolbar {
   flex-shrink:0;
   display:flex;align-items:center;
-  justify-content:space-between;
-  gap:5px;
+  justify-content:space-between;gap:5px;
 }
 .group {display:flex;align-items:center;gap:5px}
 .square {
@@ -76,74 +74,52 @@ textarea:focus-visible {
   scrollbar-width:thin;
 }
 .message {
-  padding:14px 15px;
-  border-radius:15px;
-  color:white;
-  font-size:var(--size);
-  line-height:1.35;
-  font-weight:550;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-  user-select:none;
-  -webkit-user-select:none;
+  padding:14px 15px;border-radius:15px;
+  color:white;font-size:var(--size);
+  line-height:1.35;font-weight:550;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+  user-select:none;-webkit-user-select:none;
   touch-action:pan-y;
 }
 .message.R {background:var(--blue)}
 .message.S {background:var(--green)}
-.message:active {filter:brightness(1.08)}
 .empty {
-  margin:auto;
-  text-align:center;
-  color:#71808d;
-  font-size:16px;
+  margin:auto;text-align:center;
+  color:#71808d;font-size:16px;
 }
 .presentation .toolbar,
 .presentation .composer-placeholder {display:none}
 .presentation .app {padding:0;gap:0}
-.presentation .messages {
-  padding:18px;
-  gap:14px;
-}
+.presentation .messages {padding:18px;gap:14px}
+
 .composer-placeholder {
   display:flex;align-items:center;
-  justify-content:center;
-  flex-shrink:0;
+  justify-content:center;flex-shrink:0;
   padding-bottom:var(--safe-bottom);
 }
 .placeholder-btn {
   width:100%;text-align:left;
-  color:var(--muted);
-  background:var(--panel);
-  border:1px solid var(--border);
-  padding:13px;
+  color:var(--muted);background:var(--panel);
+  border:1px solid var(--border);padding:13px;
 }
 
-/* Full-screen writing and editing modal */
+/* Full-screen composer */
 .modal {
   position:fixed;inset:0;z-index:20;
   background:var(--bg);
   display:none;flex-direction:column;
-  padding:
-    max(8px,env(safe-area-inset-top))
-    10px
-    max(8px,var(--safe-bottom));
-  height:100dvh;
-  height:100svh;
+  padding:max(8px,env(safe-area-inset-top))
+          10px max(8px,var(--safe-bottom));
+  height:100vh;height:100dvh;
 }
 .modal.open {display:flex}
 .modal-input {
-  flex:1;min-height:0;
-  width:100%;
-  resize:none;
-  border:2px solid var(--blue);
-  border-radius:17px;
-  background:#17232d;
-  color:white;
-  padding:18px;
-  font-size:24px;
-  line-height:1.5;
-  outline:none;
-  caret-color:var(--yellow);
+  flex:1;min-height:0;width:100%;
+  resize:none;border:2px solid var(--blue);
+  border-radius:17px;background:#17232d;
+  color:white;padding:18px;
+  font-size:24px;line-height:1.5;
+  outline:none;caret-color:var(--yellow);
 }
 .modal-input.green {border-color:var(--green)}
 .modal-bottom {
@@ -151,14 +127,12 @@ textarea:focus-visible {
   padding-top:9px;flex-shrink:0;
 }
 .send-btn {
-  background:var(--yellow);
-  color:#17202a;
-  border:0;
-  width:54px;height:48px;
+  background:var(--yellow);color:#17202a;
+  border:0;width:54px;height:48px;
   font-size:23px;font-weight:800;
 }
 
-/* History and management screens */
+/* Full-screen overlays */
 .overlay {
   position:fixed;inset:0;z-index:30;
   display:none;flex-direction:column;
@@ -177,8 +151,7 @@ textarea:focus-visible {
 .search {
   width:100%;padding:12px;
   border:1px solid var(--border);
-  border-radius:10px;
-  background:var(--panel);
+  border-radius:10px;background:var(--panel);
   color:white;margin-bottom:12px;
 }
 .chat-item {
@@ -189,8 +162,7 @@ textarea:focus-visible {
 }
 .chat-open {
   flex:1;text-align:left;
-  border:0;background:transparent;
-  padding:4px;
+  border:0;background:transparent;padding:4px;
 }
 .chat-name {font-weight:650;font-size:16px}
 .chat-count {font-size:12px;color:var(--muted);margin-top:4px}
@@ -198,6 +170,35 @@ textarea:focus-visible {
 .action-btn {font-size:13px;min-height:38px}
 .danger {color:#ff9292}
 .hidden {display:none!important}
+
+/* Message action dialog */
+.action-dialog {
+  margin:auto;width:100%;max-width:420px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:16px;padding:22px;
+}
+.action-heading {
+  font-size:19px;font-weight:700;
+  margin-bottom:15px;
+}
+.action-option {
+  display:flex;align-items:center;
+  gap:13px;padding:13px 2px;
+  font-size:17px;cursor:pointer;
+}
+.action-option input {
+  width:20px;height:20px;
+  accent-color:var(--yellow);
+}
+.action-buttons {
+  display:flex;justify-content:flex-end;
+  gap:10px;margin-top:18px;
+}
+.submit-action {
+  background:var(--green);
+  border-color:var(--green);
+}
 body {overscroll-behavior:none}
 </style>
 </head>
@@ -205,42 +206,62 @@ body {overscroll-behavior:none}
 <body>
 <main class="app" id="app">
 
-  <header class="toolbar" id="toolbar">
-    <div class="group">
-      <button class="square r-button" id="rBtn" aria-label="New R message">R</button>
-      <button class="square s-button" id="sBtn" aria-label="New S message">S</button>
-    </div>
+<header class="toolbar" id="toolbar">
+  <div class="group">
+    <button class="square r-button" id="rBtn">R</button>
+    <button class="square s-button" id="sBtn">S</button>
+  </div>
+  <div class="group">
+    <button class="small-btn" id="minusBtn">A−</button>
+    <span class="font-label" id="fontLabel">48</span>
+    <button class="small-btn" id="plusBtn">A+</button>
+    <button class="small-btn" id="historyBtn">☷</button>
+    <button class="small-btn" id="newBtn">＋</button>
+    <button class="small-btn" id="presentBtn">⛶</button>
+  </div>
+</header>
 
-    <div class="group">
-      <button class="small-btn" id="minusBtn" aria-label="Decrease font">A−</button>
-      <span class="font-label" id="fontLabel">48</span>
-      <button class="small-btn" id="plusBtn" aria-label="Increase font">A+</button>
-      <button class="small-btn" id="historyBtn" aria-label="Chat history">☷</button>
-      <button class="small-btn" id="newBtn" aria-label="New chat">＋</button>
-      <button class="small-btn" id="presentBtn" aria-label="Presentation mode">⛶</button>
-    </div>
-  </header>
+<section class="messages" id="messages"></section>
 
-  <section class="messages" id="messages"></section>
-
-  <footer class="composer-placeholder" id="composerPlaceholder">
-    <button class="placeholder-btn" id="openComposer">
-      Type a message…
-    </button>
-  </footer>
+<footer class="composer-placeholder" id="composerPlaceholder">
+  <button class="placeholder-btn" id="openComposer">
+    Type a message…
+  </button>
+</footer>
 </main>
 
-<!-- Full-screen composer -->
-<section class="modal" id="composer" aria-label="Message editor">
-  <textarea
-    id="messageInput"
-    class="modal-input"
-    placeholder=""
-    spellcheck="false"
-    enterkeyhint="send"
-  ></textarea>
+<!-- Message composer -->
+<section class="modal" id="composer">
+  <textarea id="messageInput" class="modal-input"
+    placeholder="" spellcheck="false"
+    enterkeyhint="send"></textarea>
   <div class="modal-bottom">
-    <button class="send-btn" id="sendBtn" aria-label="Send message">➤</button>
+    <button class="send-btn" id="sendBtn" aria-label="Send">➤</button>
+  </div>
+</section>
+
+<!-- Message action selection -->
+<section class="overlay" id="messageActionScreen">
+  <div class="action-dialog">
+    <div class="action-heading">Message action</div>
+
+    <label class="action-option">
+      <input type="radio" name="messageAction"
+        value="edit" checked>
+      <span>Edit message</span>
+    </label>
+
+    <label class="action-option">
+      <input type="radio" name="messageAction"
+        value="delete">
+      <span>Delete message</span>
+    </label>
+
+    <div class="action-buttons">
+      <button id="cancelMessageAction">Cancel</button>
+      <button class="submit-action"
+        id="submitMessageAction">Submit</button>
+    </div>
   </div>
 </section>
 
@@ -252,24 +273,21 @@ body {overscroll-behavior:none}
   </header>
 
   <input class="search" id="searchChats"
-         placeholder="Search conversations…">
+    placeholder="Search conversations…">
 
   <div id="chatList"></div>
 
   <div class="actions" style="margin-top:18px">
     <button class="action-btn" id="exportAll">Export all JSON</button>
     <button class="action-btn" id="importBtn">Import JSON</button>
-    <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+    <input type="file" id="importFile"
+      accept=".json,application/json" class="hidden">
   </div>
 </section>
 
 <script>
 (() => {
 "use strict";
-
-/* ---------------------------------
-   IndexedDB
----------------------------------- */
 
 const DB_NAME = "MessageBoardDB";
 const DB_VERSION = 1;
@@ -286,6 +304,7 @@ let state = {
 let currentChatId = null;
 let selectedSender = "R";
 let editingIndex = null;
+let selectedMessageIndex = null;
 let fontSize = 48;
 let previousTap = 0;
 let pressTimer = null;
@@ -296,6 +315,8 @@ const $ = id => document.getElementById(id);
 const messagesEl = $("messages");
 const input = $("messageInput");
 const composer = $("composer");
+
+/* IndexedDB */
 
 function openDatabase() {
   return new Promise((resolve,reject) => {
@@ -332,14 +353,11 @@ function dbSave() {
   });
 }
 
-/* Request protection from automatic browser eviction. */
-if (navigator.storage && navigator.storage.persist) {
+if (navigator.storage?.persist) {
   navigator.storage.persist().catch(() => {});
 }
 
-/* ---------------------------------
-   Conversation management
----------------------------------- */
+/* Chat management */
 
 function currentChat() {
   return state.chats.find(c => c.id === currentChatId);
@@ -348,13 +366,11 @@ function currentChat() {
 function createChat() {
   const number = state.nextChatNumber++;
   const id = "c" + String(number).padStart(3,"0");
-
   const chat = {
     id,
     title:"Chat" + String(number).padStart(3,"0"),
     messages:[]
   };
-
   state.chats.push(chat);
   currentChatId = id;
   return chat;
@@ -363,7 +379,7 @@ function createChat() {
 async function save() {
   try {
     await dbSave();
-  } catch (error) {
+  } catch(error) {
     alert("Unable to save locally. Please export a backup.");
     console.error(error);
   }
@@ -387,9 +403,8 @@ function renameChat(id) {
   if (!chat) return;
   const name = prompt("Rename conversation:",chat.title);
   if (name === null) return;
-  const cleaned = name.trim();
-  if (!cleaned) return;
-  chat.title = cleaned;
+  if (!name.trim()) return;
+  chat.title = name.trim();
   save();
   renderHistory();
 }
@@ -413,9 +428,7 @@ async function deleteChat(id) {
   renderHistory();
 }
 
-/* ---------------------------------
-   Main rendering
----------------------------------- */
+/* Rendering */
 
 function render() {
   const chat = currentChat();
@@ -448,20 +461,17 @@ function scrollBottom() {
   });
 }
 
-/* ---------------------------------
-   Message composer
----------------------------------- */
+/* Composer */
 
 function openComposer(sender,text="",index=null) {
   selectedSender = sender;
   editingIndex = index;
-
   input.value = text;
   input.classList.toggle("green",sender==="S");
   input.style.borderColor = sender==="S"
     ? "var(--green)" : "var(--blue)";
-
   composer.classList.add("open");
+
   requestAnimationFrame(() => {
     input.focus();
     if (index !== null) input.setSelectionRange(0,0);
@@ -509,9 +519,55 @@ input.addEventListener("keydown",event => {
   if (event.key === "Escape") closeComposer();
 });
 
-/* ---------------------------------
-   Message edit / delete gestures
----------------------------------- */
+/* Message action modal */
+
+function showMessageActions(index) {
+  selectedMessageIndex = index;
+
+  const editOption = document.querySelector(
+    'input[name="messageAction"][value="edit"]'
+  );
+  editOption.checked = true;
+
+  $("messageActionScreen").classList.add("open");
+}
+
+function closeMessageActions() {
+  $("messageActionScreen").classList.remove("open");
+  selectedMessageIndex = null;
+}
+
+$("cancelMessageAction").onclick = closeMessageActions;
+
+$("submitMessageAction").onclick = async () => {
+  const index = selectedMessageIndex;
+  if (index === null) return;
+
+  const action = document.querySelector(
+    'input[name="messageAction"]:checked'
+  )?.value;
+
+  const chat = currentChat();
+  if (!chat || !chat.messages[index]) {
+    closeMessageActions();
+    return;
+  }
+
+  const message = chat.messages[index];
+  closeMessageActions();
+
+  if (action === "edit") {
+    openComposer(message[0],message[1],index);
+  } else if (action === "delete") {
+    if (confirm("Delete this message?")) {
+      chat.messages.splice(index,1);
+      await save();
+      render();
+    }
+  }
+};
+
+/* Message gestures */
 
 function addMessageGestures(element,index) {
   element.addEventListener("pointerdown",event => {
@@ -523,23 +579,7 @@ function addMessageGestures(element,index) {
     pressTimer = setTimeout(() => {
       longPressed = true;
       suppressClickUntil = Date.now()+700;
-      const chat = currentChat();
-      if (!chat || !chat.messages[index]) return;
-
-      const action = prompt(
-        "Message action:\n1 - Edit\n2 - Delete\n\nEnter 1 or 2"
-      );
-
-      if (action === "1") {
-        const [sender,text] = chat.messages[index];
-        openComposer(sender,text,index);
-      } else if (action === "2") {
-        if (confirm("Delete this message?")) {
-          chat.messages.splice(index,1);
-          save();
-          render();
-        }
-      }
+      showMessageActions(index);
     },650);
   });
 
@@ -560,6 +600,7 @@ function addMessageGestures(element,index) {
     if (longPressed) return;
 
     const now = Date.now();
+
     if (previousTap && now-previousTap < 350) {
       const chat = currentChat();
       if (chat && chat.messages[index]) {
@@ -573,9 +614,7 @@ function addMessageGestures(element,index) {
   });
 }
 
-/* ---------------------------------
-   Font size
----------------------------------- */
+/* Font size */
 
 $("minusBtn").onclick = () => {
   fontSize = Math.max(20,fontSize-4);
@@ -589,9 +628,7 @@ $("plusBtn").onclick = () => {
   render();
 };
 
-/* ---------------------------------
-   Presentation mode
----------------------------------- */
+/* Presentation mode */
 
 function exitPresentation() {
   document.body.classList.remove("presentation");
@@ -619,9 +656,7 @@ document.addEventListener("keydown",event => {
   if (event.key === "Escape") exitPresentation();
 });
 
-/* ---------------------------------
-   Chat history
----------------------------------- */
+/* History */
 
 function openHistory() {
   $("historyScreen").classList.add("open");
@@ -660,13 +695,15 @@ function renderHistory(filter="") {
 
     const open = document.createElement("button");
     open.className = "chat-open";
-    open.innerHTML = "";
+
     const title = document.createElement("div");
     title.className = "chat-name";
     title.textContent = chat.title;
+
     const count = document.createElement("div");
     count.className = "chat-count";
     count.textContent = chat.messages.length + " messages";
+
     open.append(title,count);
     open.onclick = () => openChat(chat.id);
 
@@ -693,9 +730,7 @@ $("searchChats").addEventListener("input",event => {
   renderHistory(event.target.value);
 });
 
-/* ---------------------------------
-   JSON export / import
----------------------------------- */
+/* JSON backup */
 
 function downloadJSON(data,filename) {
   const blob = new Blob(
@@ -714,13 +749,7 @@ $("exportAll").onclick = () => {
   downloadJSON(state,"MessageBoard-Backup.json");
 };
 
-function exportChat(chat) {
-  downloadJSON({
-    version:1,
-    nextChatNumber:state.nextChatNumber,
-    chats:[chat]
-  },chat.title.replace(/[\\/:*?"<>|]/g,"_")+".json");
-}
+$("importBtn").onclick = () => $("importFile").click();
 
 function validBackup(data) {
   return data &&
@@ -738,8 +767,6 @@ function validBackup(data) {
     );
 }
 
-$("importBtn").onclick = () => $("importFile").click();
-
 $("importFile").onchange = async event => {
   const file = event.target.files[0];
   if (!file) return;
@@ -748,17 +775,19 @@ $("importFile").onchange = async event => {
     const data = JSON.parse(await file.text());
     if (!validBackup(data)) throw new Error("Invalid backup format");
 
-    const existing = new Map(state.chats.map(c => [c.id,c]));
     let added = 0;
 
     for (const chat of data.chats) {
-      if (existing.has(chat.id)) {
-        const replace = confirm(
+      const existing = state.chats.find(c => c.id === chat.id);
+
+      if (existing) {
+        if (!confirm(
           `"${chat.title}" already exists.\nReplace it with the imported copy?`
-        );
-        if (!replace) continue;
+        )) continue;
+
         state.chats = state.chats.filter(c => c.id !== chat.id);
       }
+
       state.chats.push(chat);
       added++;
     }
@@ -772,20 +801,19 @@ $("importFile").onchange = async event => {
     renderHistory();
     alert(added+" conversation(s) imported.");
   } catch(error) {
-    alert("Could not import this JSON file: "+error.message);
+    alert("Could not import JSON: "+error.message);
   }
 
   event.target.value = "";
 };
 
-/* ---------------------------------
-   Startup
----------------------------------- */
+/* Startup */
 
 async function init() {
   db = await openDatabase();
 
   const stored = await dbGet();
+
   if (stored && Array.isArray(stored.chats)) {
     state = stored;
     if (!Number.isInteger(state.nextChatNumber)) {
@@ -804,7 +832,8 @@ async function init() {
   render();
 
   if ("serviceWorker" in navigator && location.protocol==="https:") {
-    navigator.serviceWorker.register("./sw.js").catch(console.error);
+    navigator.serviceWorker.register("./sw.js")
+      .catch(console.error);
   }
 }
 
