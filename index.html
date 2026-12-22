@@ -1,0 +1,819 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101820">
+<title>Message Board</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#101820;
+  --panel:#1b2935;
+  --text:#f4f7fa;
+  --muted:#aab7c4;
+  --border:#354655;
+  --blue:#245a91;
+  --green:#287a50;
+  --yellow:#f4c542;
+  --size:48px;
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+* {box-sizing:border-box}
+html,body {
+  margin:0;width:100%;height:100%;
+  background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  overflow:hidden;
+}
+button,input,textarea {font:inherit}
+button {
+  color:var(--text);background:#293b4a;
+  border:1px solid #405363;border-radius:10px;
+  min-height:42px;padding:8px 12px;
+  cursor:pointer;
+}
+button:active {opacity:.75}
+button:focus-visible,input:focus-visible,
+textarea:focus-visible {
+  outline:2px solid var(--yellow);
+  outline-offset:2px;
+}
+.app {
+  height:100dvh;
+  display:flex;flex-direction:column;
+  padding:8px;
+  gap:8px;
+}
+.toolbar {
+  flex-shrink:0;
+  display:flex;align-items:center;
+  justify-content:space-between;
+  gap:5px;
+}
+.group {display:flex;align-items:center;gap:5px}
+.square {
+  width:43px;height:43px;
+  padding:0;font-size:20px;font-weight:800;
+}
+.r-button {background:var(--blue);border-color:#477caf}
+.s-button {background:var(--green);border-color:#47966b}
+.small-btn {min-width:40px;padding:6px}
+.font-label {
+  font-size:13px;color:var(--muted);
+  min-width:38px;text-align:center;
+}
+.messages {
+  flex:1;min-height:0;
+  overflow-y:auto;overscroll-behavior:contain;
+  display:flex;flex-direction:column;
+  align-items:stretch;gap:10px;
+  padding:4px 2px 12px;
+  scrollbar-width:thin;
+}
+.message {
+  padding:14px 15px;
+  border-radius:15px;
+  color:white;
+  font-size:var(--size);
+  line-height:1.35;
+  font-weight:550;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  user-select:none;
+  -webkit-user-select:none;
+  touch-action:pan-y;
+}
+.message.R {background:var(--blue)}
+.message.S {background:var(--green)}
+.message:active {filter:brightness(1.08)}
+.empty {
+  margin:auto;
+  text-align:center;
+  color:#71808d;
+  font-size:16px;
+}
+.presentation .toolbar,
+.presentation .composer-placeholder {display:none}
+.presentation .app {padding:0;gap:0}
+.presentation .messages {
+  padding:18px;
+  gap:14px;
+}
+.composer-placeholder {
+  display:flex;align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  padding-bottom:var(--safe-bottom);
+}
+.placeholder-btn {
+  width:100%;text-align:left;
+  color:var(--muted);
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:13px;
+}
+
+/* Full-screen writing and editing modal */
+.modal {
+  position:fixed;inset:0;z-index:20;
+  background:var(--bg);
+  display:none;flex-direction:column;
+  padding:
+    max(8px,env(safe-area-inset-top))
+    10px
+    max(8px,var(--safe-bottom));
+  height:100dvh;
+  height:100svh;
+}
+.modal.open {display:flex}
+.modal-input {
+  flex:1;min-height:0;
+  width:100%;
+  resize:none;
+  border:2px solid var(--blue);
+  border-radius:17px;
+  background:#17232d;
+  color:white;
+  padding:18px;
+  font-size:24px;
+  line-height:1.5;
+  outline:none;
+  caret-color:var(--yellow);
+}
+.modal-input.green {border-color:var(--green)}
+.modal-bottom {
+  display:flex;justify-content:flex-end;
+  padding-top:9px;flex-shrink:0;
+}
+.send-btn {
+  background:var(--yellow);
+  color:#17202a;
+  border:0;
+  width:54px;height:48px;
+  font-size:23px;font-weight:800;
+}
+
+/* History and management screens */
+.overlay {
+  position:fixed;inset:0;z-index:30;
+  display:none;flex-direction:column;
+  background:var(--bg);
+  padding:max(12px,env(safe-area-inset-top))
+          14px max(12px,var(--safe-bottom));
+  overflow:auto;
+}
+.overlay.open {display:flex}
+.overlay-header {
+  display:flex;align-items:center;
+  justify-content:space-between;
+  gap:8px;margin-bottom:15px;
+}
+.overlay-title {font-size:20px;font-weight:700}
+.search {
+  width:100%;padding:12px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:var(--panel);
+  color:white;margin-bottom:12px;
+}
+.chat-item {
+  display:flex;align-items:center;
+  justify-content:space-between;
+  gap:8px;padding:14px 10px;
+  border-bottom:1px solid var(--border);
+}
+.chat-open {
+  flex:1;text-align:left;
+  border:0;background:transparent;
+  padding:4px;
+}
+.chat-name {font-weight:650;font-size:16px}
+.chat-count {font-size:12px;color:var(--muted);margin-top:4px}
+.actions {display:flex;gap:6px;flex-wrap:wrap}
+.action-btn {font-size:13px;min-height:38px}
+.danger {color:#ff9292}
+.hidden {display:none!important}
+body {overscroll-behavior:none}
+</style>
+</head>
+
+<body>
+<main class="app" id="app">
+
+  <header class="toolbar" id="toolbar">
+    <div class="group">
+      <button class="square r-button" id="rBtn" aria-label="New R message">R</button>
+      <button class="square s-button" id="sBtn" aria-label="New S message">S</button>
+    </div>
+
+    <div class="group">
+      <button class="small-btn" id="minusBtn" aria-label="Decrease font">A−</button>
+      <span class="font-label" id="fontLabel">48</span>
+      <button class="small-btn" id="plusBtn" aria-label="Increase font">A+</button>
+      <button class="small-btn" id="historyBtn" aria-label="Chat history">☷</button>
+      <button class="small-btn" id="newBtn" aria-label="New chat">＋</button>
+      <button class="small-btn" id="presentBtn" aria-label="Presentation mode">⛶</button>
+    </div>
+  </header>
+
+  <section class="messages" id="messages"></section>
+
+  <footer class="composer-placeholder" id="composerPlaceholder">
+    <button class="placeholder-btn" id="openComposer">
+      Type a message…
+    </button>
+  </footer>
+</main>
+
+<!-- Full-screen composer -->
+<section class="modal" id="composer" aria-label="Message editor">
+  <textarea
+    id="messageInput"
+    class="modal-input"
+    placeholder=""
+    spellcheck="false"
+    enterkeyhint="send"
+  ></textarea>
+  <div class="modal-bottom">
+    <button class="send-btn" id="sendBtn" aria-label="Send message">➤</button>
+  </div>
+</section>
+
+<!-- Chat history -->
+<section class="overlay" id="historyScreen">
+  <header class="overlay-header">
+    <span class="overlay-title">Chat History</span>
+    <button id="closeHistory">✕</button>
+  </header>
+
+  <input class="search" id="searchChats"
+         placeholder="Search conversations…">
+
+  <div id="chatList"></div>
+
+  <div class="actions" style="margin-top:18px">
+    <button class="action-btn" id="exportAll">Export all JSON</button>
+    <button class="action-btn" id="importBtn">Import JSON</button>
+    <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+  </div>
+</section>
+
+<script>
+(() => {
+"use strict";
+
+/* ---------------------------------
+   IndexedDB
+---------------------------------- */
+
+const DB_NAME = "MessageBoardDB";
+const DB_VERSION = 1;
+const STORE = "data";
+const DATA_KEY = "main";
+
+let db;
+let state = {
+  version:1,
+  nextChatNumber:1,
+  chats:[]
+};
+
+let currentChatId = null;
+let selectedSender = "R";
+let editingIndex = null;
+let fontSize = 48;
+let previousTap = 0;
+let pressTimer = null;
+let longPressed = false;
+let suppressClickUntil = 0;
+
+const $ = id => document.getElementById(id);
+const messagesEl = $("messages");
+const input = $("messageInput");
+const composer = $("composer");
+
+function openDatabase() {
+  return new Promise((resolve,reject) => {
+    const request = indexedDB.open(DB_NAME,DB_VERSION);
+
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      if (!database.objectStoreNames.contains(STORE)) {
+        database.createObjectStore(STORE);
+      }
+    };
+
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function dbGet() {
+  return new Promise((resolve,reject) => {
+    const tx = db.transaction(STORE,"readonly");
+    const request = tx.objectStore(STORE).get(DATA_KEY);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function dbSave() {
+  return new Promise((resolve,reject) => {
+    const tx = db.transaction(STORE,"readwrite");
+    tx.objectStore(STORE).put(state,DATA_KEY);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+
+/* Request protection from automatic browser eviction. */
+if (navigator.storage && navigator.storage.persist) {
+  navigator.storage.persist().catch(() => {});
+}
+
+/* ---------------------------------
+   Conversation management
+---------------------------------- */
+
+function currentChat() {
+  return state.chats.find(c => c.id === currentChatId);
+}
+
+function createChat() {
+  const number = state.nextChatNumber++;
+  const id = "c" + String(number).padStart(3,"0");
+
+  const chat = {
+    id,
+    title:"Chat" + String(number).padStart(3,"0"),
+    messages:[]
+  };
+
+  state.chats.push(chat);
+  currentChatId = id;
+  return chat;
+}
+
+async function save() {
+  try {
+    await dbSave();
+  } catch (error) {
+    alert("Unable to save locally. Please export a backup.");
+    console.error(error);
+  }
+}
+
+async function newChat() {
+  createChat();
+  await save();
+  render();
+}
+
+function openChat(id) {
+  if (!state.chats.some(c => c.id === id)) return;
+  currentChatId = id;
+  closeHistory();
+  render();
+}
+
+function renameChat(id) {
+  const chat = state.chats.find(c => c.id === id);
+  if (!chat) return;
+  const name = prompt("Rename conversation:",chat.title);
+  if (name === null) return;
+  const cleaned = name.trim();
+  if (!cleaned) return;
+  chat.title = cleaned;
+  save();
+  renderHistory();
+}
+
+async function deleteChat(id) {
+  const chat = state.chats.find(c => c.id === id);
+  if (!chat) return;
+
+  if (!confirm(`Permanently delete "${chat.title}" and all its messages?`))
+    return;
+
+  state.chats = state.chats.filter(c => c.id !== id);
+
+  if (currentChatId === id) {
+    if (state.chats.length) currentChatId = state.chats[0].id;
+    else createChat();
+  }
+
+  await save();
+  render();
+  renderHistory();
+}
+
+/* ---------------------------------
+   Main rendering
+---------------------------------- */
+
+function render() {
+  const chat = currentChat();
+  messagesEl.replaceChildren();
+
+  if (!chat || !chat.messages.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "Your conversation will appear here";
+    messagesEl.appendChild(empty);
+  } else {
+    chat.messages.forEach((message,index) => {
+      const [sender,text] = message;
+      const item = document.createElement("div");
+      item.className = "message " + sender;
+      item.textContent = text;
+      item.dataset.index = index;
+      addMessageGestures(item,index);
+      messagesEl.appendChild(item);
+    });
+  }
+
+  document.documentElement.style.setProperty("--size",fontSize+"px");
+  $("fontLabel").textContent = fontSize;
+}
+
+function scrollBottom() {
+  requestAnimationFrame(() => {
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  });
+}
+
+/* ---------------------------------
+   Message composer
+---------------------------------- */
+
+function openComposer(sender,text="",index=null) {
+  selectedSender = sender;
+  editingIndex = index;
+
+  input.value = text;
+  input.classList.toggle("green",sender==="S");
+  input.style.borderColor = sender==="S"
+    ? "var(--green)" : "var(--blue)";
+
+  composer.classList.add("open");
+  requestAnimationFrame(() => {
+    input.focus();
+    if (index !== null) input.setSelectionRange(0,0);
+  });
+}
+
+function closeComposer() {
+  composer.classList.remove("open");
+  input.blur();
+  editingIndex = null;
+}
+
+async function sendMessage() {
+  const text = input.value.trim();
+  if (!text) {
+    closeComposer();
+    return;
+  }
+
+  const chat = currentChat();
+  if (!chat) return;
+
+  if (editingIndex !== null) {
+    chat.messages[editingIndex][1] = text;
+  } else {
+    chat.messages.push([selectedSender,text]);
+  }
+
+  await save();
+  closeComposer();
+  render();
+  scrollBottom();
+}
+
+$("rBtn").onclick = () => openComposer("R");
+$("sBtn").onclick = () => openComposer("S");
+$("openComposer").onclick = () => openComposer("R");
+$("sendBtn").onclick = sendMessage;
+
+input.addEventListener("keydown",event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
+  }
+  if (event.key === "Escape") closeComposer();
+});
+
+/* ---------------------------------
+   Message edit / delete gestures
+---------------------------------- */
+
+function addMessageGestures(element,index) {
+  element.addEventListener("pointerdown",event => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+
+    longPressed = false;
+    clearTimeout(pressTimer);
+
+    pressTimer = setTimeout(() => {
+      longPressed = true;
+      suppressClickUntil = Date.now()+700;
+      const chat = currentChat();
+      if (!chat || !chat.messages[index]) return;
+
+      const action = prompt(
+        "Message action:\n1 - Edit\n2 - Delete\n\nEnter 1 or 2"
+      );
+
+      if (action === "1") {
+        const [sender,text] = chat.messages[index];
+        openComposer(sender,text,index);
+      } else if (action === "2") {
+        if (confirm("Delete this message?")) {
+          chat.messages.splice(index,1);
+          save();
+          render();
+        }
+      }
+    },650);
+  });
+
+  element.addEventListener("pointerup",() => {
+    clearTimeout(pressTimer);
+  });
+
+  element.addEventListener("pointercancel",() => {
+    clearTimeout(pressTimer);
+  });
+
+  element.addEventListener("pointermove",() => {
+    clearTimeout(pressTimer);
+  });
+
+  element.addEventListener("click",() => {
+    if (Date.now() < suppressClickUntil) return;
+    if (longPressed) return;
+
+    const now = Date.now();
+    if (previousTap && now-previousTap < 350) {
+      const chat = currentChat();
+      if (chat && chat.messages[index]) {
+        const [sender,text] = chat.messages[index];
+        openComposer(sender,text,index);
+      }
+      previousTap = 0;
+    } else {
+      previousTap = now;
+    }
+  });
+}
+
+/* ---------------------------------
+   Font size
+---------------------------------- */
+
+$("minusBtn").onclick = () => {
+  fontSize = Math.max(20,fontSize-4);
+  localStorage.setItem("mbFont",fontSize);
+  render();
+};
+
+$("plusBtn").onclick = () => {
+  fontSize = Math.min(120,fontSize+4);
+  localStorage.setItem("mbFont",fontSize);
+  render();
+};
+
+/* ---------------------------------
+   Presentation mode
+---------------------------------- */
+
+function exitPresentation() {
+  document.body.classList.remove("presentation");
+}
+
+$("presentBtn").onclick = () => {
+  document.body.classList.add("presentation");
+  scrollBottom();
+};
+
+let presentationTap = 0;
+
+messagesEl.addEventListener("pointerup",event => {
+  if (event.pointerType !== "touch") return;
+  if (!document.body.classList.contains("presentation")) return;
+
+  const now = Date.now();
+  if (presentationTap && now-presentationTap < 350) {
+    exitPresentation();
+    presentationTap = 0;
+  } else presentationTap = now;
+});
+
+document.addEventListener("keydown",event => {
+  if (event.key === "Escape") exitPresentation();
+});
+
+/* ---------------------------------
+   Chat history
+---------------------------------- */
+
+function openHistory() {
+  $("historyScreen").classList.add("open");
+  renderHistory();
+}
+
+function closeHistory() {
+  $("historyScreen").classList.remove("open");
+}
+
+$("historyBtn").onclick = openHistory;
+$("closeHistory").onclick = closeHistory;
+$("newBtn").onclick = newChat;
+
+function renderHistory(filter="") {
+  const list = $("chatList");
+  list.replaceChildren();
+
+  const chats = [...state.chats].reverse().filter(chat => {
+    if (!filter) return true;
+    const q = filter.toLowerCase();
+    return chat.title.toLowerCase().includes(q) ||
+      chat.messages.some(m => m[1].toLowerCase().includes(q));
+  });
+
+  if (!chats.length) {
+    const empty = document.createElement("p");
+    empty.textContent = "No conversations found.";
+    empty.style.color = "var(--muted)";
+    list.appendChild(empty);
+  }
+
+  chats.forEach(chat => {
+    const row = document.createElement("div");
+    row.className = "chat-item";
+
+    const open = document.createElement("button");
+    open.className = "chat-open";
+    open.innerHTML = "";
+    const title = document.createElement("div");
+    title.className = "chat-name";
+    title.textContent = chat.title;
+    const count = document.createElement("div");
+    count.className = "chat-count";
+    count.textContent = chat.messages.length + " messages";
+    open.append(title,count);
+    open.onclick = () => openChat(chat.id);
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const rename = document.createElement("button");
+    rename.className = "action-btn";
+    rename.textContent = "Rename";
+    rename.onclick = () => renameChat(chat.id);
+
+    const remove = document.createElement("button");
+    remove.className = "action-btn danger";
+    remove.textContent = "Delete";
+    remove.onclick = () => deleteChat(chat.id);
+
+    actions.append(rename,remove);
+    row.append(open,actions);
+    list.appendChild(row);
+  });
+}
+
+$("searchChats").addEventListener("input",event => {
+  renderHistory(event.target.value);
+});
+
+/* ---------------------------------
+   JSON export / import
+---------------------------------- */
+
+function downloadJSON(data,filename) {
+  const blob = new Blob(
+    [JSON.stringify(data,null,2)],
+    {type:"application/json"}
+  );
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+}
+
+$("exportAll").onclick = () => {
+  downloadJSON(state,"MessageBoard-Backup.json");
+};
+
+function exportChat(chat) {
+  downloadJSON({
+    version:1,
+    nextChatNumber:state.nextChatNumber,
+    chats:[chat]
+  },chat.title.replace(/[\\/:*?"<>|]/g,"_")+".json");
+}
+
+function validBackup(data) {
+  return data &&
+    data.version === 1 &&
+    Array.isArray(data.chats) &&
+    data.chats.every(chat =>
+      typeof chat.id === "string" &&
+      typeof chat.title === "string" &&
+      Array.isArray(chat.messages) &&
+      chat.messages.every(m =>
+        Array.isArray(m) && m.length === 2 &&
+        ["R","S"].includes(m[0]) &&
+        typeof m[1] === "string"
+      )
+    );
+}
+
+$("importBtn").onclick = () => $("importFile").click();
+
+$("importFile").onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  try {
+    const data = JSON.parse(await file.text());
+    if (!validBackup(data)) throw new Error("Invalid backup format");
+
+    const existing = new Map(state.chats.map(c => [c.id,c]));
+    let added = 0;
+
+    for (const chat of data.chats) {
+      if (existing.has(chat.id)) {
+        const replace = confirm(
+          `"${chat.title}" already exists.\nReplace it with the imported copy?`
+        );
+        if (!replace) continue;
+        state.chats = state.chats.filter(c => c.id !== chat.id);
+      }
+      state.chats.push(chat);
+      added++;
+    }
+
+    state.nextChatNumber = Math.max(
+      state.nextChatNumber,
+      Number(data.nextChatNumber)||1
+    );
+
+    await save();
+    renderHistory();
+    alert(added+" conversation(s) imported.");
+  } catch(error) {
+    alert("Could not import this JSON file: "+error.message);
+  }
+
+  event.target.value = "";
+};
+
+/* ---------------------------------
+   Startup
+---------------------------------- */
+
+async function init() {
+  db = await openDatabase();
+
+  const stored = await dbGet();
+  if (stored && Array.isArray(stored.chats)) {
+    state = stored;
+    if (!Number.isInteger(state.nextChatNumber)) {
+      state.nextChatNumber = 1;
+    }
+  }
+
+  fontSize = Number(localStorage.getItem("mbFont"))||48;
+  fontSize = Math.max(20,Math.min(120,fontSize));
+
+  if (!state.chats.length) createChat();
+
+  currentChatId = state.chats[state.chats.length-1].id;
+
+  await save();
+  render();
+
+  if ("serviceWorker" in navigator && location.protocol==="https:") {
+    navigator.serviceWorker.register("./sw.js").catch(console.error);
+  }
+}
+
+init().catch(error => {
+  console.error(error);
+  alert("Message Board could not initialise local storage. Please use a supported browser.");
+});
+
+})();
+</script>
+</body>
+</html>
